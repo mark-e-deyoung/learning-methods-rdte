@@ -78,6 +78,8 @@ def model(x,train):
     prompt=("Classify the six bits. Output one digit only. All zero => 0. "
             "One 1 => its position from left, counting from 1. Two or more ones => 7.\n"
             +examples+"".join(map(str,x[:6]))+" =>")
+    prompt=("<|im_start|>system\nYou are a classifier. Reply with exactly one digit.<|im_end|>\n"
+            "<|im_start|>user\n"+prompt+"<|im_end|>\n<|im_start|>assistant\n")
     data=json.dumps(dict(prompt=prompt,n_predict=2,temperature=0,seed=12,
                          grammar='root ::= [0-7]',cache_prompt=True)).encode()
     req=urllib.request.Request("http://127.0.0.1:8080/completion",data,{"Content-Type":"application/json"})

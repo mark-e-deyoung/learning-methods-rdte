@@ -4,7 +4,7 @@ Can observations teach a reusable check? A small controlled exercise compares cl
 
 ## Task
 
-Round 2 holds back one single-fault class per seed. The new offline variant uses an unseen pair of context values and forbids model calls. The model-only methods refer all cases in this phase. This is a fallback score, not a model score.
+Round 3 wraps the same model input in Qwen chat delimiters and requests a single digit. The corpus and scoring from round 2 are unchanged. This measures sensitivity to prompt presentation. Round 2 holds back one single-fault class per seed. The new offline variant uses an unseen pair of context values and forbids model calls. The model-only methods refer all cases in this phase. This is a fallback score, not a model score.
 
 Six binary flags mark inconsistencies in count, format, order, labels, digest and age. Two irrelevant bits test whether a learner relies on context. Clean observations are accepted. A single flag calls for a corresponding diagnostic. Multiple flags require referral. Each seed has 28 training rows and 21 evaluation rows including seven unseen pairs, one triple and six instances of the withheld singleton. Familiar patterns can overlap training. Repeat uses the same rows. Only verified exact matches survive in arm 12. The three seeds are 17, 47 and 83.
 
