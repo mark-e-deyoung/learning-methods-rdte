@@ -51,6 +51,7 @@ def export(source, sha, out):
                 raise ValueError("independent score mismatch")
             write(root/"candidate"/"answers.json",row["answers"])
         options = request_body(model,prompt)
+        options["max_tokens"] = source.get("max_tokens",1600)
         del options["messages"], options["model"]
         substrate = "gha-ubuntu-24.04-openrouter-free"
         actor = dict(schema_version=1, id="free-"+digest([sha,model,options])[7:31],

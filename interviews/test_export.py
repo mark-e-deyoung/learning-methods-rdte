@@ -19,6 +19,14 @@ class Packages(unittest.TestCase):
         r = run("5","test",lambda _:dict(data=[names[2]]),stages=stages)
         self.assertEqual(r["requests"],0)
 
+    def test_budget_isolation(self):
+        from report import summarize
+        new = sample("123")
+        old = sample("124")
+        del old["max_tokens"]
+        with self.assertRaises(ValueError):
+            summarize([old,new])
+
     def test_immutable_and_mismatched(self):
         s = sample("123")
         with tempfile.TemporaryDirectory() as d:

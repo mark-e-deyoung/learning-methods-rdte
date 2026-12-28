@@ -13,7 +13,11 @@ OUTAGES = {"HTTP_ERROR", "UNAVAILABLE", "UNVERIFIED_MODEL", "UNVERIFIED_COST"}
 def summarize(receipts):
     history = defaultdict(dict)
     skipped = set()
+    budgets = set()
     for r in receipts:
+        budgets.add(r.get("max_tokens",1600))
+        if len(budgets) > 1:
+            raise ValueError("separate token budgets")
         if r["version"] != 1 or r["requests"] != len(r["records"]):
             raise ValueError("unexpected receipt")
         if not r["records"]:

@@ -99,7 +99,7 @@ def exam(task, seed):
 
 def request_body(name, prompt):
     return {"model":name, "messages":[{"role":"user","content":prompt}],
-            "max_tokens":1600, "reasoning":{"enabled":True,"exclude":True},
+            "max_tokens":4096, "reasoning":{"enabled":True,"exclude":True},
             "provider":{"allow_fallbacks":False,"require_parameters":True,
                         "max_price":{"prompt":0,"completion":0,"request":0}}}
 
@@ -140,7 +140,7 @@ def eligible(stages, model, task):
 def run(seed, key, get=fetch, wait=time.sleep, stages=None):
     stages = stages or {}
     result = {"seed":seed,"utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
-              "version":1,"requests":0,"records":[],"disposition":"UNAVAILABLE"}
+              "version":1,"max_tokens":4096,"requests":0,"records":[],"disposition":"UNAVAILABLE"}
     try:
         selected = shortlist(get("models")["data"],seed,stages)
     except Exception:
