@@ -103,19 +103,25 @@ def assess(response, name, task, expected):
     cost = response.get("usage",{}).get("cost")
     if cost is None or Decimal(str(cost))!=0:
         return {"status":"UNVERIFIED_COST"}
+    verified = {"actual":actual, "cost":0}
+    tokens = response["usage"].get("completion_tokens")
+    if type(tokens) is int and 0 <= tokens <= 1000000:
+        verified["completion_tokens"] = tokens
     try:
         choice = response["choices"][0]
-        if choice["finish_reason"]!="stop":
-            return {"status":"INCOMPLETE"}
+        reason = choice.get("finish_reason")
+        verified["finish"] = reason if reason in ("stop","length","content_filter","error","tool_calls") else "other"
+        if reason != "stop":
+            return {**verified, "status":"INCOMPLETE"}
         result = json.loads(choice["message"]["content"])
         limit = 4 if task==TASKS[0] else 6
         if type(result) is not list or len(result)!=N or any(type(x) is not int or not 0<=x<limit for x in result):
             raise ValueError()
     except (ValueError,TypeError,KeyError,IndexError):
-        return {"status":"INVALID_FORMAT"}
+        return {**verified, "status":"INVALID_FORMAT"}
     hit = sum(a==b for a,b in zip(result,expected))
     return {"status":"SCREEN_PASS" if hit==N else "SCREEN_MISS","correct":hit,"total":N,
-            "actual":actual,"cost":0}
+            **verified}
 
 
 def run(seed, key, get=fetch, wait=time.sleep):
@@ -146,6 +152,9 @@ def run(seed, key, get=fetch, wait=time.sleep):
                 row.update(assess(reply,model,task,expected))
             except urllib.error.HTTPError as error:
                 row.update(status="HTTP_ERROR",code=error.code)
+                delay = (error.headers or {}).get("Retry-After","")
+                if error.code == 429 and re.fullmatch(r"[0-9]{1,8}", delay):
+                    row["retry_after_seconds"] = int(delay)
             except Exception:
                 row.update(status="UNAVAILABLE")
             row["ms"]=round(1000*(time.monotonic()-start))

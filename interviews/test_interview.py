@@ -46,9 +46,21 @@ class Controls(unittest.TestCase):
         def get(endpoint,*args):
             if endpoint=="models":
                 return {"data":[fake()]}
-            raise HTTPError("",429,"",{},None)
+            raise HTTPError("",429,"",{"Retry-After":"120"},None)
         r=lab.run("1","test",get)
         self.assertEqual((r["requests"],r["disposition"]),(1,"STOPPED"))
+
+        self.assertEqual(r["records"][0]["retry_after_seconds"],120)
+
+    def test_safe_diagnostics(self):
+        name = fake()["id"]
+        response = reply(name, [0]*8)
+        response["usage"]["completion_tokens"] = 1600
+        for reason, label in [("length","length"),("unexpected payload","other")]:
+            response["choices"][0]["finish_reason"] = reason
+            result = lab.assess(response,name,lab.TASKS[0],[0]*8)
+            self.assertEqual(result,dict(status="INCOMPLETE",actual=name,cost=0,
+                                         completion_tokens=1600,finish=label))
 
     def test_grading(self):
         name=fake()["id"]
