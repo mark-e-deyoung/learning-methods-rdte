@@ -1,0 +1,52 @@
+name: Robustness 02
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  simulate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          sparse-checkout: robustness
+          persist-credentials: false
+      - run: |
+          python3 -V
+          echo "$ImageVersion $GITHUB_SHA"
+          python3 -I robustness/run.py ${{ matrix.shard }} > ${{ matrix.shard }}.csv
+          python3 -I robustness/run.py ${{ matrix.shard }} > repeat
+          cmp ${{ matrix.shard }}.csv repeat
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: rows-${{ matrix.shard }}
+          path: '*.csv'
+          retention-days: 7
+  analyze:
+    needs: simulate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          sparse-checkout: robustness
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: rows-*
+          merge-multiple: true
+          path: results
+      - run: |
+          python3 -I robustness/run.py collect results | tee results/summary.json
+          cd results
+          sha256sum *.csv summary.json > SHA256SUMS
+        shell: bash
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: paired-results
+          path: results
+          retention-days: 30
