@@ -1,0 +1,49 @@
+name: Synthetic telemetry methods
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'telemetry-lab/**'
+      - '.github/workflows/telemetry-lab.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [classic, induction, model]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: telemetry-lab
+      - name: Run independent arm group
+        working-directory: telemetry-lab
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 --version
+          if [[ '${{ matrix.group }}' == model ]]; then
+            bash prepare.sh
+            ./engine/llama-server -m weights.gguf -ngl 0 -t 3 -c 2048 -np 1 --host 127.0.0.1 --port 8080 >"$RUNNER_TEMP/model.log" 2>&1 &
+            pid=$!
+            trap 'kill "$pid" 2>/dev/null || true' EXIT
+            for i in {1..60}; do
+              if curl --silent --fail http://127.0.0.1:8080/health >/dev/null; then break; fi
+              if ! kill -0 "$pid"; then tail -30 "$RUNNER_TEMP/model.log"; exit 1; fi
+              sleep 2
+            done
+            curl --fail http://127.0.0.1:8080/health
+          fi
+          python3 compare.py '${{ matrix.group }}' | tee scores.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: scores-${{ matrix.group }}
+          path: |
+            telemetry-lab/results.csv
+            telemetry-lab/scores.txt
+          if-no-files-found: error
+          retention-days: 7
