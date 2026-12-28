@@ -4,7 +4,9 @@ Can observations teach a reusable check? A small controlled exercise compares cl
 
 ## Task
 
-Six binary flags mark inconsistencies in count, format, order, labels, digest and age. Two irrelevant bits test whether a learner relies on context. Clean observations are accepted. A single flag calls for a corresponding diagnostic. Multiple flags require referral. Each seed has 28 training rows and 21 evaluation rows including ten unseen pairs and a triple. Familiar patterns can overlap training. Repeat uses the same rows. The three seeds are 17, 47 and 83.
+Round 2 holds back one single-fault class per seed. The new offline variant uses an unseen pair of context values and forbids model calls. The model-only methods refer all cases in this phase. This is a fallback score, not a model score.
+
+Six binary flags mark inconsistencies in count, format, order, labels, digest and age. Two irrelevant bits test whether a learner relies on context. Clean observations are accepted. A single flag calls for a corresponding diagnostic. Multiple flags require referral. Each seed has 28 training rows and 21 evaluation rows including seven unseen pairs, one triple and six instances of the withheld singleton. Familiar patterns can overlap training. Repeat uses the same rows. Only verified exact matches survive in arm 12. The three seeds are 17, 47 and 83.
 
 ## Read the scorecard
 
@@ -25,6 +27,7 @@ The public workflow runs three standard Linux jobs in parallel and retains CSV a
 | 10 | Eliminate projections contradicted by observed examples |
 | 11 | Mutate feature masks and retain accurate short masks |
 | 12 | Projection with model escalation on referral and verified exact caching |
+| 13 | Explicit complete contract encoded as a dispatch table, a reference ceiling |
 
 These are mechanism comparisons. The learned projections retain decisions for observed keys and refer on unseen keys. This favors them on the unseen compound faults where referral is correct. The model sees the classification policy explicitly. The search arms receive labeled examples. Compare within method families and account for different information access. This exercise cannot establish autonomous debugging or repair ability.
 

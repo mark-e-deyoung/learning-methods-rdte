@@ -8,7 +8,7 @@ ACTIONS = ("accept", "recount", "convert", "sort", "relabel", "recheck", "refres
 ARMS = ("accept-only", "partial-rules", "nearest-example", "rules-plus-memory",
         "bernoulli-bayes", "model", "model-examples", "exact-skill-cache",
         "learned-projections", "verified-consensus", "counterexample-synthesis",
-        "evolution", "verified-cache-with-model")
+        "evolution", "verified-cache-with-model", "complete-rules")
 # Synthetic instrumentation. 1 = inconsistent with contract, 0 = consistent.
 def oracle(x):
     issues = [i+1 for i, flag in enumerate(x[:6]) if flag]
@@ -22,9 +22,11 @@ def generate(seed):
     single = [[int(i==j) for i in range(6)] for j in range(6)]
     pairs = [list(map(max,a,b)) for a,b in itertools.combinations(single,2)]
     rng.shuffle(pairs)
-    train = [row(bits) for bits in ([clean]*3+single+pairs[:5])*2]
+    # Hold out a single fault type. Its individual fix cannot be inferred by lookup.
+    unseen = single[{17:0,47:3,83:5}[seed]]
+    train = [row(bits) for bits in ([clean]*4+[b for b in single if b!=unseen]+pairs[:5])*2]
     # New context, including combinations never observed in training.
-    test = [row(bits) for bits in [clean]*4+single+pairs[5:]+[[1,1,1,0,0,0]]]
+    test = [row(bits) for bits in [clean]*2+single+[unseen]*5+pairs[5:12]+[[1,1,1,0,0,0]]]
     rng.shuffle(test)
     return [(x,oracle(x)) for x in train],test
 
@@ -94,26 +96,34 @@ def experiment(arm,seed):
     fit_us=(time.perf_counter_ns()-fit_start)//1000
     cache={}
     rows=[]
-    for phase in ("first","repeat"):
+    for phase in ("first","repeat","offline-variant"):
         for i,x in enumerate(test):
+            if phase=="offline-variant":
+                x=x[:6]+(2,2)  # unseen context tag, outside the training vocabulary
             start=time.perf_counter_ns()
             calls=0
             basic=next((k+1 for k,v in enumerate(x[:3]) if v),None)
-            if arm==0: y=0
+            if arm==13:
+                # Direct diagnostic dispatch, no examples and no model.
+                flags="".join(map(str,x[:6]))
+                y={"000000":0,"100000":1,"010000":2,"001000":3,"000100":4,"000010":5,"000001":6}.get(flags,7)
+            elif arm==0: y=0
             elif arm==1: y=basic if basic else 7
             elif arm==2: y=nearest(train,x)
             elif arm==3: y=basic if basic else nearest(train,x)
             elif arm==4: y=bayes(train,x)
-            elif arm in (5,6): y=model(x, train if arm==6 else []); calls=1
+            elif arm in (5,6):
+                if phase=="offline-variant": y=7
+                else: y=model(x, train if arm==6 else []); calls=1
             elif arm==7: y=exact.get(x,7)
             elif arm==9:
                 a,b=rule(x),bayes(train,x)
                 y=a if a==b else 7
             elif arm==12:
-                if phase=="repeat" and x in cache: y=cache[x]
+                if phase!="first" and x in cache: y=cache[x]
                 else:
                     y=rule(x)
-                    if y==7: y=model(x,train); calls=1
+                    if y==7 and phase!="offline-variant": y=model(x,train); calls=1
             else: y=rule(x)
             elapsed=(time.perf_counter_ns()-start)//1000
             truth=oracle(x)
@@ -130,16 +140,16 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("group",choices=["classic","induction","model"])
     args=p.parse_args()
-    arms={"classic":range(5),"induction":[7,8,9,10,11],"model":[5,6,12]}[args.group]
+    arms={"classic":[0,1,2,3,4,13],"induction":[7,8,9,10,11],"model":[5,6,12]}[args.group]
     rows=[r for a in arms for s in (17,47,83) for r in experiment(a,s)]
-    assert len(rows)==len(arms)*126
+    assert len(rows)==len(arms)*189
     with Path("results.csv").open("w",newline="") as stream:
         writer=csv.DictWriter(stream,fieldnames=rows[0].keys())
         writer.writeheader()
         writer.writerows(rows)
     print("arm,phase,correct,total,unsafe_accept,wrong_action,referred,model_calls,elapsed_us,fit_us")
     for a in arms:
-        for ph in ("first","repeat"):
+        for ph in ("first","repeat","offline-variant"):
             part=[r for r in rows if r["arm"]==a and r["phase"]==ph]
             print(a,ph,sum(r["correct"] for r in part),len(part),
                   *(sum(r[k] for r in part) for k in ("unsafe_accept","wrong_action","referred","model_calls","elapsed_us","fit_us_once")),sep=",")
