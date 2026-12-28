@@ -7,3 +7,9 @@ Each run samples up to two publisher IDs from live reasoning-capable :free model
 One batch per task tests eight synthetic cases. Question selection tests balanced queries. Preference compilation identifies a deterministic signed field rule. Each has a separate exact-match screen requiring all eight valid decisions. Invalid answers, truncated completions and missed decisions cannot pass. Generate the same puzzles from the decimal run ID and the task name using exam() at the workflow revision. Catalog membership may change.
 
 A screen pass is evidence for one task, prompt version and batch only. It never changes production routing. Repeat on new seeds and use independent blind tasks before promotion. Local deterministic checks and the main campaign remain available when this lane cannot run.
+
+## Compare runs
+
+Download the interviews artifact from each trusted run into its own directory before seven-day expiry. Run `python3 interviews/report.py run-*/interviews.json` from the repository root. Supply all receipts for the same rubric and model era. The report checks prompt hashes and score consistency and counts distinct prompts per model ID and task. Duplicate prompts add no credit. A provider can change weights behind a name, so begin a fresh series on known model revisions.
+
+Three distinct perfect batches with no observed miss flag a candidate for independent blind testing. This is a workload triage heuristic. Even three passes leave uncertainty about future performance. Incomplete and malformed answers count as misses. Transport, identity and cost issues are recorded separately. No routing changes are made.
