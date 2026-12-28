@@ -1,4 +1,8 @@
-# Synthetic telemetry experiment
+# Learning methods lab
+
+[Preference acquisition results](results-01/README.md) · [Frozen protocol](preference-lab/protocol.md) · [Optional free model interviews](interviews/README.md)
+
+## Synthetic telemetry experiment
 
 Can observations teach a reusable check? A small controlled exercise compares classification methods. The lab runs without access to any production services. All examples are generated locally from bits.
 

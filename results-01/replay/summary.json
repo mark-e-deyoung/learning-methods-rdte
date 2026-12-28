@@ -1,0 +1,51 @@
+{
+  "balanced": {
+    "acquire_ns": 99983578,
+    "blocks_with_error": 0,
+    "calls": 0,
+    "correct": 14439,
+    "identified": 382,
+    "refer": 1945,
+    "wrong": 0
+  },
+  "cold": {
+    "acquire_ns": 128452,
+    "blocks_with_error": 0,
+    "calls": 0,
+    "correct": 1028,
+    "identified": 0,
+    "refer": 15356,
+    "wrong": 0
+  },
+  "controls": {
+    "binary_pairs": 12288,
+    "blocks": 512,
+    "catalogues_per_arm": 16384
+  },
+  "model": {
+    "acquire_ns": 794922567231,
+    "blocks_with_error": 0,
+    "calls": 2560,
+    "correct": 9910,
+    "identified": 128,
+    "refer": 6474,
+    "wrong": 0
+  },
+  "paired": {
+    "delta": 0.53125,
+    "losses": 24,
+    "lower95": 0.4230738510873572,
+    "screen_pass": true,
+    "ties": 192,
+    "wins": 296
+  },
+  "random": {
+    "acquire_ns": 112050273,
+    "blocks_with_error": 0,
+    "calls": 0,
+    "correct": 9414,
+    "identified": 110,
+    "refer": 6970,
+    "wrong": 0
+  }
+}
