@@ -1,0 +1,22 @@
+{
+  "disposition": "STOPPED",
+  "max_tokens": 4096,
+  "records": [
+    {
+      "code": 404,
+      "ms": 275,
+      "prompt_sha256": "2294f25166c542c0d0bc32a9b3af3fc1c9238b9f0a7ee7db952a2a08238377c1",
+      "requested": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "status": "HTTP_ERROR",
+      "task": "question_selection"
+    }
+  ],
+  "requests": 1,
+  "seed": "52402650767",
+  "selected": [
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "google/gemma-4-26b-a4b-it:free"
+  ],
+  "utc": "2026-12-28T22:50:30.564339+00:00",
+  "version": 1
+}

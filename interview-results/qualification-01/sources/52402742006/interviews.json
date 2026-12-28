@@ -1,0 +1,82 @@
+{
+  "disposition": "SCREENED",
+  "max_tokens": 4096,
+  "records": [
+    {
+      "actual": "liquid/lfm-3-1.7b:free",
+      "completion_tokens": 4096,
+      "cost": 0,
+      "finish": "length",
+      "ms": 21672,
+      "prompt_sha256": "065abd6625171143483c3aade0026a2e6289d49d59651fcfbf5dba91c73fd5bc",
+      "requested": "liquid/lfm-3-1.7b:free",
+      "status": "INCOMPLETE",
+      "task": "question_selection"
+    },
+    {
+      "actual": "liquid/lfm-3-1.7b:free",
+      "completion_tokens": 4096,
+      "cost": 0,
+      "finish": "length",
+      "ms": 24658,
+      "prompt_sha256": "b5aed2e7ef06b9331bc1ef7a39a5aaf314cab5d38832d7f9be0b6935cde34222",
+      "requested": "liquid/lfm-3-1.7b:free",
+      "status": "INCOMPLETE",
+      "task": "preference_compilation"
+    },
+    {
+      "actual": "particle-ai/particle-1:free",
+      "answers": [
+        2,
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        2
+      ],
+      "completion_tokens": 650,
+      "correct": 8,
+      "cost": 0,
+      "finish": "stop",
+      "ms": 7047,
+      "prompt_sha256": "065abd6625171143483c3aade0026a2e6289d49d59651fcfbf5dba91c73fd5bc",
+      "requested": "particle-ai/particle-1:free",
+      "status": "SCREEN_PASS",
+      "task": "question_selection",
+      "total": 8
+    },
+    {
+      "actual": "particle-ai/particle-1:free",
+      "answers": [
+        1,
+        5,
+        0,
+        3,
+        5,
+        5,
+        3,
+        5
+      ],
+      "completion_tokens": 1373,
+      "correct": 8,
+      "cost": 0,
+      "finish": "stop",
+      "ms": 15785,
+      "prompt_sha256": "b5aed2e7ef06b9331bc1ef7a39a5aaf314cab5d38832d7f9be0b6935cde34222",
+      "requested": "particle-ai/particle-1:free",
+      "status": "SCREEN_PASS",
+      "task": "preference_compilation",
+      "total": 8
+    }
+  ],
+  "requests": 4,
+  "seed": "52402742006",
+  "selected": [
+    "liquid/lfm-3-1.7b:free",
+    "particle-ai/particle-1:free"
+  ],
+  "utc": "2026-12-28T22:51:07.542054+00:00",
+  "version": 1
+}

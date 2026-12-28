@@ -1,0 +1,28 @@
+{
+  "configuration": {
+    "max_tokens": 4096,
+    "provider": {
+      "allow_fallbacks": false,
+      "max_price": {
+        "completion": 0,
+        "prompt": 0,
+        "request": 0
+      },
+      "require_parameters": true
+    },
+    "reasoning": {
+      "enabled": true,
+      "exclude": true
+    }
+  },
+  "harness": {
+    "name": "integer-interview",
+    "version": "25177b7a9c870d6eb945679a0bdb43215c7235b8"
+  },
+  "model": {
+    "id": "liquid/lfm-3-1.7b:free",
+    "provider": "openrouter",
+    "treatment_kind": "model"
+  },
+  "toolset": []
+}

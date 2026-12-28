@@ -1,0 +1,36 @@
+{
+  "authority_profile": "answer-only",
+  "configuration": {
+    "max_tokens": 4096,
+    "provider": {
+      "allow_fallbacks": false,
+      "max_price": {
+        "completion": 0,
+        "prompt": 0,
+        "request": 0
+      },
+      "require_parameters": true
+    },
+    "reasoning": {
+      "enabled": true,
+      "exclude": true
+    }
+  },
+  "execution_environment": {
+    "inference_route": "openrouter:particle-ai/particle-1:free",
+    "substrate_profile": "gha-ubuntu-24.04-openrouter-free",
+    "venue": "github-hosted-actions/ubuntu-24.04-x64"
+  },
+  "harness": {
+    "name": "integer-interview",
+    "version": "25177b7a9c870d6eb945679a0bdb43215c7235b8"
+  },
+  "id": "free-1098302e28636f2ef5c6e710",
+  "model": {
+    "id": "particle-ai/particle-1:free",
+    "provider": "openrouter",
+    "realization": "hosted-service"
+  },
+  "schema_version": 1,
+  "toolset": []
+}

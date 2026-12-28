@@ -1,0 +1,42 @@
+{
+  "candidate": {
+    "configuration_digest": "sha256:b44b4afea2d4ab19af69c943d626efe22f1a0d552795526acd15f4a4a5f203bb",
+    "harness": {
+      "name": "integer-interview",
+      "version": "25177b7a9c870d6eb945679a0bdb43215c7235b8"
+    },
+    "model": {
+      "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "provider": "openrouter",
+      "treatment_kind": "model"
+    },
+    "toolset": []
+  },
+  "evidence_digest": "sha256:1b4a875838a3852dcfb76dd6455555cfa55be51350d6ec728f0192f6b799329c",
+  "observation": {
+    "candidate_exit_code": 2,
+    "cost": null,
+    "engine_error_types": [
+      "http-error"
+    ],
+    "failure_class": "http-error",
+    "human_interventions": 0,
+    "success": false,
+    "termination_class": "execution-error",
+    "tool_calls": 0,
+    "verifier_exit_code": -1,
+    "wall_seconds": 0.275
+  },
+  "run_id": "20261228T225030Z-gha-52402650767-1",
+  "schema_version": 1,
+  "substrate": {
+    "profile_commit": "25177b7a9c870d6eb945679a0bdb43215c7235b8",
+    "profile_id": "gha-ubuntu-24.04-openrouter-free"
+  },
+  "task": {
+    "id": "question-selection-v1-52402650767",
+    "package_digest": "sha256:dc99266a422236133725526778bc14f111931a5214e56156feee01d5999c4d32",
+    "source_commit": "25177b7a9c870d6eb945679a0bdb43215c7235b8",
+    "task_class": "reasoning.question_selection"
+  }
+}

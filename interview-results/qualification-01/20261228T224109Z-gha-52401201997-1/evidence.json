@@ -1,0 +1,20 @@
+{
+  "attempt": 1,
+  "exit_codes": "adapter status, 0 pass, 1 rejection, 2 incomplete, -1 verifier unavailable",
+  "record": {
+    "actual": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "correct": 8,
+    "cost": 0,
+    "ms": 14327,
+    "prompt_sha256": "306de09c688a9da714387e49e6f3702a0ed7b133481a2529c9fd42cf70d522d0",
+    "requested": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "status": "SCREEN_PASS",
+    "task": "question_selection",
+    "total": 8
+  },
+  "representation": "summary-only",
+  "source_commit": "a07ab207b36a6e48fdfc457e1f2ad7679601bc1d",
+  "source_digest": "sha256:9c88762f459d7c57c2edaa16a7c74a573272fef1b0bbfa7f81e50bcb84517289",
+  "source_run": "52401201997",
+  "source_utc": "2026-12-28T22:41:09.175142+00:00"
+}

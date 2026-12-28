@@ -1,0 +1,18 @@
+{
+  "attempt": 1,
+  "exit_codes": "adapter status, 0 pass, 1 rejection, 2 incomplete, -1 verifier unavailable",
+  "record": {
+    "code": 429,
+    "ms": 347,
+    "prompt_sha256": "c9c1a5259ffae6801f92fff4546d8d89caa005bd90602368a6dea806f46198fb",
+    "requested": "prime-intellect/intellect-4:free",
+    "retry_after_seconds": 1,
+    "status": "HTTP_ERROR",
+    "task": "question_selection"
+  },
+  "representation": "summary-only",
+  "source_commit": "454b36771d8fafec2b25761047725dabfad85051",
+  "source_digest": "sha256:6c4e0ea595fc6401f75462c40530e9bda3ccfb15ed7f8923dfa178545342afe8",
+  "source_run": "52401464728",
+  "source_utc": "2026-12-28T22:42:51.894992+00:00"
+}

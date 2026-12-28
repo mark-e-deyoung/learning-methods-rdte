@@ -1,0 +1,40 @@
+{
+  "candidate": {
+    "configuration_digest": "sha256:3a71a7202ee952142ba7fd55644c003fa45c1af83359b25631ea6f6666546eb7",
+    "harness": {
+      "name": "integer-interview",
+      "version": "25177b7a9c870d6eb945679a0bdb43215c7235b8"
+    },
+    "model": {
+      "id": "particle-ai/particle-1:free",
+      "provider": "openrouter",
+      "treatment_kind": "model"
+    },
+    "toolset": []
+  },
+  "evidence_digest": "sha256:313c99fd768967de709511644e44393d33ce80f7c3914cec48bd7be43293bec4",
+  "observation": {
+    "candidate_exit_code": 0,
+    "cost": 0,
+    "failure_class": null,
+    "human_interventions": 0,
+    "output_tokens": 1373,
+    "success": true,
+    "termination_class": "semantic-success",
+    "tool_calls": 0,
+    "verifier_exit_code": 0,
+    "wall_seconds": 15.785
+  },
+  "run_id": "20261228T225107Z-gha-52402742006-4",
+  "schema_version": 1,
+  "substrate": {
+    "profile_commit": "25177b7a9c870d6eb945679a0bdb43215c7235b8",
+    "profile_id": "gha-ubuntu-24.04-openrouter-free"
+  },
+  "task": {
+    "id": "preference-compilation-v1-52402742006",
+    "package_digest": "sha256:6aa6446441e96de21360edf474fedf2c84f1ec8835d53ad0bc2e83c3f7d7f43d",
+    "source_commit": "25177b7a9c870d6eb945679a0bdb43215c7235b8",
+    "task_class": "reasoning.preference_compilation"
+  }
+}

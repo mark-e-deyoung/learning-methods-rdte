@@ -1,0 +1,42 @@
+{
+  "candidate": {
+    "configuration_digest": "sha256:ea3b20535db7fb69050bef67bb6e15d86ed38effc7f2e7acbe4874879951e3fa",
+    "harness": {
+      "name": "integer-interview",
+      "version": "a07ab207b36a6e48fdfc457e1f2ad7679601bc1d"
+    },
+    "model": {
+      "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "provider": "openrouter",
+      "treatment_kind": "model"
+    },
+    "toolset": []
+  },
+  "evidence_digest": "sha256:627b1f065938383ceef190c1c468c42631175d5b9eca10d18c46c79cda5723bc",
+  "observation": {
+    "candidate_exit_code": 2,
+    "cost": null,
+    "engine_error_types": [
+      "incomplete"
+    ],
+    "failure_class": "incomplete",
+    "human_interventions": 0,
+    "success": false,
+    "termination_class": "execution-error",
+    "tool_calls": 0,
+    "verifier_exit_code": -1,
+    "wall_seconds": 22.633
+  },
+  "run_id": "20261228T224109Z-gha-52401201997-2",
+  "schema_version": 1,
+  "substrate": {
+    "profile_commit": "a07ab207b36a6e48fdfc457e1f2ad7679601bc1d",
+    "profile_id": "gha-ubuntu-24.04-openrouter-free"
+  },
+  "task": {
+    "id": "preference-compilation-v1-52401201997",
+    "package_digest": "sha256:fd52461d7af0c4804f475388ec3c94dd9409b3556de50890953fb65d04df2ede",
+    "source_commit": "a07ab207b36a6e48fdfc457e1f2ad7679601bc1d",
+    "task_class": "reasoning.preference_compilation"
+  }
+}

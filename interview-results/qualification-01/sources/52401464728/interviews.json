@@ -1,0 +1,22 @@
+{
+  "disposition": "STOPPED",
+  "records": [
+    {
+      "code": 429,
+      "ms": 347,
+      "prompt_sha256": "c9c1a5259ffae6801f92fff4546d8d89caa005bd90602368a6dea806f46198fb",
+      "requested": "prime-intellect/intellect-4:free",
+      "retry_after_seconds": 1,
+      "status": "HTTP_ERROR",
+      "task": "question_selection"
+    }
+  ],
+  "requests": 1,
+  "seed": "52401464728",
+  "selected": [
+    "prime-intellect/intellect-4:free",
+    "nvidia/nemotron-3.5-lightning:free"
+  ],
+  "utc": "2026-12-28T22:42:51.894992+00:00",
+  "version": 1
+}

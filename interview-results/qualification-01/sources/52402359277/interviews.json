@@ -1,0 +1,46 @@
+{
+  "disposition": "SCREENED",
+  "records": [
+    {
+      "actual": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "completion_tokens": 1600,
+      "cost": 0,
+      "finish": "length",
+      "ms": 23791,
+      "prompt_sha256": "fe74f7241630fc71e35d26a618359ea4370eb80ed1f811b4f4ae5b8bbf4eda08",
+      "requested": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "status": "INCOMPLETE",
+      "task": "question_selection"
+    },
+    {
+      "actual": "liquid/lfm-3-1.7b:free",
+      "completion_tokens": 1600,
+      "cost": 0,
+      "finish": "length",
+      "ms": 7298,
+      "prompt_sha256": "fe74f7241630fc71e35d26a618359ea4370eb80ed1f811b4f4ae5b8bbf4eda08",
+      "requested": "liquid/lfm-3-1.7b:free",
+      "status": "INCOMPLETE",
+      "task": "question_selection"
+    },
+    {
+      "actual": "liquid/lfm-3-1.7b:free",
+      "completion_tokens": 1600,
+      "cost": 0,
+      "finish": "length",
+      "ms": 10764,
+      "prompt_sha256": "3e99c33f1993722bc249b881928729e736f69ee5c03074f871968f2c15bdfbcb",
+      "requested": "liquid/lfm-3-1.7b:free",
+      "status": "INCOMPLETE",
+      "task": "preference_compilation"
+    }
+  ],
+  "requests": 3,
+  "seed": "52402359277",
+  "selected": [
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "liquid/lfm-3-1.7b:free"
+  ],
+  "utc": "2026-12-28T22:48:35.085234+00:00",
+  "version": 1
+}

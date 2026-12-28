@@ -1,0 +1,45 @@
+{
+  "no_requests": 0,
+  "tasks": [
+    {
+      "missed": 1,
+      "model": "liquid/lfm-3-1.7b:free",
+      "passed": 0,
+      "stage": "REVIEW_MISSES",
+      "task": "preference_compilation",
+      "unavailable": 0
+    },
+    {
+      "missed": 1,
+      "model": "liquid/lfm-3-1.7b:free",
+      "passed": 0,
+      "stage": "REVIEW_MISSES",
+      "task": "question_selection",
+      "unavailable": 0
+    },
+    {
+      "missed": 0,
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "passed": 0,
+      "stage": "UNAVAILABLE",
+      "task": "question_selection",
+      "unavailable": 1
+    },
+    {
+      "missed": 0,
+      "model": "particle-ai/particle-1:free",
+      "passed": 1,
+      "stage": "COLLECT_MORE",
+      "task": "preference_compilation",
+      "unavailable": 0
+    },
+    {
+      "missed": 0,
+      "model": "particle-ai/particle-1:free",
+      "passed": 1,
+      "stage": "COLLECT_MORE",
+      "task": "question_selection",
+      "unavailable": 0
+    }
+  ]
+}

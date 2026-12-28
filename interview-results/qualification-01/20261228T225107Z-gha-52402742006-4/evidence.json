@@ -1,0 +1,32 @@
+{
+  "attempt": 4,
+  "exit_codes": "adapter status, 0 pass, 1 rejection, 2 incomplete, -1 verifier unavailable",
+  "record": {
+    "actual": "particle-ai/particle-1:free",
+    "answers": [
+      1,
+      5,
+      0,
+      3,
+      5,
+      5,
+      3,
+      5
+    ],
+    "completion_tokens": 1373,
+    "correct": 8,
+    "cost": 0,
+    "finish": "stop",
+    "ms": 15785,
+    "prompt_sha256": "b5aed2e7ef06b9331bc1ef7a39a5aaf314cab5d38832d7f9be0b6935cde34222",
+    "requested": "particle-ai/particle-1:free",
+    "status": "SCREEN_PASS",
+    "task": "preference_compilation",
+    "total": 8
+  },
+  "representation": "normalized-integers",
+  "source_commit": "25177b7a9c870d6eb945679a0bdb43215c7235b8",
+  "source_digest": "sha256:74569583623210f5acb10b1edb3dee82b5f767abfc1aeea55692c818839ac164",
+  "source_run": "52402742006",
+  "source_utc": "2026-12-28T22:51:07.542054+00:00"
+}

@@ -1,0 +1,17 @@
+{
+  "attempt": 1,
+  "exit_codes": "adapter status, 0 pass, 1 rejection, 2 incomplete, -1 verifier unavailable",
+  "record": {
+    "code": 404,
+    "ms": 275,
+    "prompt_sha256": "2294f25166c542c0d0bc32a9b3af3fc1c9238b9f0a7ee7db952a2a08238377c1",
+    "requested": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "HTTP_ERROR",
+    "task": "question_selection"
+  },
+  "representation": "summary-only",
+  "source_commit": "25177b7a9c870d6eb945679a0bdb43215c7235b8",
+  "source_digest": "sha256:b1de82b67f38706a69bfd93891b35afe3415ded093907bf0a1a776adb995f46f",
+  "source_run": "52402650767",
+  "source_utc": "2026-12-28T22:50:30.564339+00:00"
+}

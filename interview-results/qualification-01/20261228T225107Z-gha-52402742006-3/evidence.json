@@ -1,0 +1,32 @@
+{
+  "attempt": 3,
+  "exit_codes": "adapter status, 0 pass, 1 rejection, 2 incomplete, -1 verifier unavailable",
+  "record": {
+    "actual": "particle-ai/particle-1:free",
+    "answers": [
+      2,
+      2,
+      2,
+      2,
+      0,
+      0,
+      0,
+      2
+    ],
+    "completion_tokens": 650,
+    "correct": 8,
+    "cost": 0,
+    "finish": "stop",
+    "ms": 7047,
+    "prompt_sha256": "065abd6625171143483c3aade0026a2e6289d49d59651fcfbf5dba91c73fd5bc",
+    "requested": "particle-ai/particle-1:free",
+    "status": "SCREEN_PASS",
+    "task": "question_selection",
+    "total": 8
+  },
+  "representation": "normalized-integers",
+  "source_commit": "25177b7a9c870d6eb945679a0bdb43215c7235b8",
+  "source_digest": "sha256:74569583623210f5acb10b1edb3dee82b5f767abfc1aeea55692c818839ac164",
+  "source_run": "52402742006",
+  "source_utc": "2026-12-28T22:51:07.542054+00:00"
+}

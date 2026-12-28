@@ -1,0 +1,17 @@
+{
+  "allowed_write_paths": [
+    "answers.json"
+  ],
+  "fixture": "fixture",
+  "id": "preference-compilation-v1-52401201997",
+  "instruction": "Solve prompt.txt and write only the requested JSON array to answers.json.",
+  "limits": {
+    "wall_seconds": 65
+  },
+  "schema_version": 1,
+  "success": {
+    "kind": "deterministic-final-state"
+  },
+  "task_class": "reasoning.preference_compilation",
+  "verifier": "verify.py"
+}

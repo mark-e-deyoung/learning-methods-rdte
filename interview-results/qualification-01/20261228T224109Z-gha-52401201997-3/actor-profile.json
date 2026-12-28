@@ -1,0 +1,36 @@
+{
+  "authority_profile": "answer-only",
+  "configuration": {
+    "max_tokens": 1600,
+    "provider": {
+      "allow_fallbacks": false,
+      "max_price": {
+        "completion": 0,
+        "prompt": 0,
+        "request": 0
+      },
+      "require_parameters": true
+    },
+    "reasoning": {
+      "enabled": true,
+      "exclude": true
+    }
+  },
+  "execution_environment": {
+    "inference_route": "openrouter:z-ai/glm-5.3:free",
+    "substrate_profile": "gha-ubuntu-24.04-openrouter-free",
+    "venue": "github-hosted-actions/ubuntu-24.04-x64"
+  },
+  "harness": {
+    "name": "integer-interview",
+    "version": "a07ab207b36a6e48fdfc457e1f2ad7679601bc1d"
+  },
+  "id": "free-73ff5df2844a11922500c76d",
+  "model": {
+    "id": "z-ai/glm-5.3:free",
+    "provider": "openrouter",
+    "realization": "hosted-service"
+  },
+  "schema_version": 1,
+  "toolset": []
+}

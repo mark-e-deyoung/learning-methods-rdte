@@ -1,0 +1,28 @@
+{
+  "configuration": {
+    "max_tokens": 1600,
+    "provider": {
+      "allow_fallbacks": false,
+      "max_price": {
+        "completion": 0,
+        "prompt": 0,
+        "request": 0
+      },
+      "require_parameters": true
+    },
+    "reasoning": {
+      "enabled": true,
+      "exclude": true
+    }
+  },
+  "harness": {
+    "name": "integer-interview",
+    "version": "a07ab207b36a6e48fdfc457e1f2ad7679601bc1d"
+  },
+  "model": {
+    "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "provider": "openrouter",
+    "treatment_kind": "model"
+  },
+  "toolset": []
+}

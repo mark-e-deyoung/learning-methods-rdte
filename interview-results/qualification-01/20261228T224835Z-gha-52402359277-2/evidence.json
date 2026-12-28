@@ -1,0 +1,20 @@
+{
+  "attempt": 2,
+  "exit_codes": "adapter status, 0 pass, 1 rejection, 2 incomplete, -1 verifier unavailable",
+  "record": {
+    "actual": "liquid/lfm-3-1.7b:free",
+    "completion_tokens": 1600,
+    "cost": 0,
+    "finish": "length",
+    "ms": 7298,
+    "prompt_sha256": "fe74f7241630fc71e35d26a618359ea4370eb80ed1f811b4f4ae5b8bbf4eda08",
+    "requested": "liquid/lfm-3-1.7b:free",
+    "status": "INCOMPLETE",
+    "task": "question_selection"
+  },
+  "representation": "summary-only",
+  "source_commit": "1527b4e66b1289eb12cfef19ea3045b2534aa090",
+  "source_digest": "sha256:b30d98f9308c4c69350ef91fe41f837a662202ec60aa631875af9e0be8b5782b",
+  "source_run": "52402359277",
+  "source_utc": "2026-12-28T22:48:35.085234+00:00"
+}

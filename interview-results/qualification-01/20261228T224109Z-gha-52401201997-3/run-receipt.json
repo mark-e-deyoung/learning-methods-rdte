@@ -1,0 +1,42 @@
+{
+  "candidate": {
+    "configuration_digest": "sha256:77722ae9632894e1584bda441a678537e6a9c77eb1c8e3a2a84a9e031c0cbfa3",
+    "harness": {
+      "name": "integer-interview",
+      "version": "a07ab207b36a6e48fdfc457e1f2ad7679601bc1d"
+    },
+    "model": {
+      "id": "z-ai/glm-5.3:free",
+      "provider": "openrouter",
+      "treatment_kind": "model"
+    },
+    "toolset": []
+  },
+  "evidence_digest": "sha256:36c7d37074b435572eef5cb298f3073f0d4e01a5de480a0dfb7ab0c07b9c0243",
+  "observation": {
+    "candidate_exit_code": 2,
+    "cost": null,
+    "engine_error_types": [
+      "http-error"
+    ],
+    "failure_class": "http-error",
+    "human_interventions": 0,
+    "success": false,
+    "termination_class": "execution-error",
+    "tool_calls": 0,
+    "verifier_exit_code": -1,
+    "wall_seconds": 0.481
+  },
+  "run_id": "20261228T224109Z-gha-52401201997-3",
+  "schema_version": 1,
+  "substrate": {
+    "profile_commit": "a07ab207b36a6e48fdfc457e1f2ad7679601bc1d",
+    "profile_id": "gha-ubuntu-24.04-openrouter-free"
+  },
+  "task": {
+    "id": "question-selection-v1-52401201997",
+    "package_digest": "sha256:46ad1cd64a7466fe242b37848e6b35e4a0b068d76ba2770590edcc35b3ed3aba",
+    "source_commit": "a07ab207b36a6e48fdfc457e1f2ad7679601bc1d",
+    "task_class": "reasoning.question_selection"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "authority_profile": "answer-only",
+  "configuration": {
+    "max_tokens": 1600,
+    "provider": {
+      "allow_fallbacks": false,
+      "max_price": {
+        "completion": 0,
+        "prompt": 0,
+        "request": 0
+      },
+      "require_parameters": true
+    },
+    "reasoning": {
+      "enabled": true,
+      "exclude": true
+    }
+  },
+  "execution_environment": {
+    "inference_route": "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "substrate_profile": "gha-ubuntu-24.04-openrouter-free",
+    "venue": "github-hosted-actions/ubuntu-24.04-x64"
+  },
+  "harness": {
+    "name": "integer-interview",
+    "version": "1527b4e66b1289eb12cfef19ea3045b2534aa090"
+  },
+  "id": "free-78333c93b0450558be600a91",
+  "model": {
+    "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "provider": "openrouter",
+    "realization": "hosted-service"
+  },
+  "schema_version": 1,
+  "toolset": []
+}
