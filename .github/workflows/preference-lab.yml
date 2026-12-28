@@ -1,0 +1,92 @@
+name: Preference acquisition 01
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'preference-lab/**'
+      - '.github/workflows/preference-lab.yml'
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [controls, model0, model1]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          sparse-checkout: |
+            preference-lab
+            telemetry-lab
+      - name: Run independent arm group
+        working-directory: preference-lab
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 --version
+          test "$(git hash-object protocol.md)" = "$(git rev-parse 6dbb808449bb1030bf21019beedb22bfdeb7a1c3:preference-lab/protocol.md)"
+          echo "runner $ImageOS $ImageVersion"
+          nproc
+          df -h .
+          free -m
+          if [[ '${{ matrix.group }}' == model* ]]; then
+            bash ../telemetry-lab/prepare.sh
+            ./engine/llama-server -m weights.gguf -ngl 0 -t 3 -c 2048 -np 1 --host 127.0.0.1 --port 8080 >"$RUNNER_TEMP/model.log" 2>&1 &
+            pid=$!
+            trap 'kill "$pid" 2>/dev/null || true' EXIT
+            for i in {1..60}; do
+              if curl --silent --fail http://127.0.0.1:8080/health >/dev/null; then break; fi
+              if ! kill -0 "$pid"; then tail -30 "$RUNNER_TEMP/model.log"; exit 1; fi
+              sleep 2
+            done
+            curl --fail http://127.0.0.1:8080/health
+          fi
+          python3 acquire.py '${{ matrix.group }}'
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: policy-${{ matrix.group }}
+          path: preference-lab/${{ matrix.group }}.jsonl
+          if-no-files-found: error
+          retention-days: 7
+  verify:
+    needs: acquire
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: preference-lab
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: policy-*
+          path: evidence
+          merge-multiple: true
+      - name: Replay twice with no network or model
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "runner $ImageOS $ImageVersion"
+          mkdir verifier result duplicate
+          cp preference-lab/{world,verify}.py verifier/
+          docker pull python:3.13-slim
+          image=$(docker image inspect python:3.13-slim --format '{{index .RepoDigests 0}}')
+          echo "$image" | tee result/image.txt
+          sha256sum evidence/*.jsonl | tee result/data.sha256
+          for output in result duplicate; do
+            docker run --rm --pull=never --network none --read-only --cap-drop=ALL --security-opt=no-new-privileges --pids-limit 32 --memory=1g --user "$(id -u):$(id -g)" -v "$PWD/verifier:/app:ro" -v "$PWD/evidence:/evidence:ro" -v "$PWD/$output:/result:rw" -w /app "$image" python -B verify.py
+          done
+          cmp result/summary.json duplicate/summary.json
+          cmp result/blocks.csv duplicate/blocks.csv
+          sha256sum result/blocks.csv result/summary.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: replay
+          path: result
+          retention-days: 7
+          if-no-files-found: error
