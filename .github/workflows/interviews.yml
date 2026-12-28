@@ -2,11 +2,12 @@ name: Free reasoning interviews
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: ["Preference acquisition 01"]
+    workflows: ["Preference acquisition 01", "Synthetic telemetry methods"]
     types: [completed]
     branches: [main]
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: free-interview
   cancel-in-progress: false
@@ -28,7 +29,25 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
-          sparse-checkout: interviews
+          sparse-checkout: |
+            interviews
+            interview-results
+      - name: Fetch recent successful main interview receipts only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/interviews.yml/runs?branch=main&status=success&per_page=12" \
+            --jq '.workflow_runs[] | select(.head_repository.full_name == .repository.full_name and (.event=="workflow_dispatch" or .event=="workflow_run")) | [.id,.head_sha] | @tsv' > runs.tsv
+          while read -r run revision; do
+            [[ "$run" != "$GITHUB_RUN_ID" ]] || continue
+            [[ "$run" -gt 52401464728 ]] || continue
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" --jq '[.artifacts[]|select(.name=="interviews" and .expired==false)]|length')
+            [[ "$count" == 1 ]] || continue
+            gh run download "$run" -n interviews -D "previous/$run"
+            echo "$revision" > "previous/$run/revision"
+          done < runs.tsv
+          python3 -B series.py prepare
       - run: python3 -B -m unittest -v
       - name: Screen available zero-price models
         env:
@@ -38,4 +57,25 @@ jobs:
         with:
           name: interviews
           path: interviews/interviews.json
-          retention-days: 7
+          retention-days: 30
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: SemperSupra/model-spelunker
+          ref: 01f044a2c9b010b0295492edaf5906745d2156d5
+          path: contract
+          sparse-checkout: |
+            qualification/*.schema.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Verify configured actor evidence
+        run: |
+          python3 -B series.py export
+          python3 -m venv "$RUNNER_TEMP/validator"
+          "$RUNNER_TEMP/validator/bin/pip" install --disable-pip-version-check jsonschema==4.25.1
+          "$RUNNER_TEMP/validator/bin/python" -B validate.py qualification ../contract/qualification
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: model-spelunker-qualification
+          path: interviews/qualification
+          if-no-files-found: error
+          retention-days: 30

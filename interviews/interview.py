@@ -42,9 +42,17 @@ def free(model):
         return False
 
 
-def shortlist(catalog, seed):
+def shortlist(catalog, seed, stages=None):
+    stages = stages or {}
     names = sorted({m["id"] for m in catalog if free(m)})
     random.Random(seed).shuffle(names)
+    # Revisit a promising model first. Leave the other slot for exploration.
+    def priority(name):
+        return max((stages.get((name,t),{}).get("passed",0) for t in TASKS
+                    if eligible(stages,name,t)), default=-1)
+    names = [name for name in names if priority(name) >= 0]
+    if names:
+        names.insert(0,names.pop(names.index(max(names,key=priority))))
     chosen = []
     for name in names:
         if all(name.split("/")[0]!=s.split("/")[0] for s in chosen):
@@ -120,15 +128,21 @@ def assess(response, name, task, expected):
     except (ValueError,TypeError,KeyError,IndexError):
         return {**verified, "status":"INVALID_FORMAT"}
     hit = sum(a==b for a,b in zip(result,expected))
-    return {"status":"SCREEN_PASS" if hit==N else "SCREEN_MISS","correct":hit,"total":N,
+    return {"status":"SCREEN_PASS" if hit==N else "SCREEN_MISS","correct":hit,"total":N,"answers":result,
             **verified}
 
 
-def run(seed, key, get=fetch, wait=time.sleep):
+def eligible(stages, model, task):
+    stage = stages.get((model,task),{}).get("stage")
+    return stage in (None, "COLLECT_MORE", "UNAVAILABLE")
+
+
+def run(seed, key, get=fetch, wait=time.sleep, stages=None):
+    stages = stages or {}
     result = {"seed":seed,"utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
               "version":1,"requests":0,"records":[],"disposition":"UNAVAILABLE"}
     try:
-        selected = shortlist(get("models")["data"],seed)
+        selected = shortlist(get("models")["data"],seed,stages)
     except Exception:
         result["disposition"]="CATALOG_UNAVAILABLE"
         return result
@@ -140,6 +154,8 @@ def run(seed, key, get=fetch, wait=time.sleep):
         return result
     for model in selected:
         for task in TASKS:
+            if not eligible(stages,model,task):
+                continue
             prompt,expected = exam(task,seed)
             if result["requests"]:
                 wait(5)
@@ -167,7 +183,10 @@ def run(seed, key, get=fetch, wait=time.sleep):
 
 if __name__=="__main__":
     seed=os.environ.get("GITHUB_RUN_ID","local")
-    result=run(seed,os.environ.get("OPENROUTER_API_KEY",""))
+    previous = Path("stages.json")
+    rows = json.loads(previous.read_text())["tasks"] if previous.exists() else []
+    stages = {(row["model"],row["task"]):row for row in rows}
+    result=run(seed,os.environ.get("OPENROUTER_API_KEY",""),stages=stages)
     body=json.dumps(result,sort_keys=True,indent=2)
     Path("interviews.json").write_text(body+"\n")
     print(body)
