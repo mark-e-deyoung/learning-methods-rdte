@@ -1,0 +1,25 @@
+name: Confirmation 03
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  enumerate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          sparse-checkout: confirmation
+          persist-credentials: false
+      - run: |
+          echo "$GITHUB_SHA $ImageVersion"
+          python3 -V
+          python3 -I confirmation/run.py > table.csv
+          python3 -I confirmation/run.py > repeat.csv
+          cmp table.csv repeat.csv
+          cat table.csv
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: confirmation
+          path: table.csv
+          retention-days: 30
