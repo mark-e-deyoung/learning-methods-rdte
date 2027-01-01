@@ -7,3 +7,5 @@ one refused write, exact parent and exactly one witness effect. Job tokens are
 separately issued but share the GitHub Actions app identity; this does not
 qualify independent protected principals, revocation or production branches.
 Test refs retained, no retry and no repository policy edits.
+
+The trigger commit establishes the same initial object on both isolated refs before the trial runs.
