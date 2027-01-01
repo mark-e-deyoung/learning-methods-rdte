@@ -1,0 +1,34 @@
+name: Public native Windows containment
+on:
+  push:
+    branches: [trial/native-windows-containment-20270101]
+    paths:
+      - 'windows-containment/**'
+      - '.github/workflows/native-windows-containment.yml'
+permissions:
+  contents: read
+jobs:
+  qualify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022,windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: windows-containment
+      - name: Native process containment
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_REPOSITORY -ne 'mark-e-deyoung/learning-methods-rdte' -or $env:GITHUB_REF -ne 'refs/heads/trial/native-windows-containment-20270101' -or $env:RUNNER_OS -ne 'Windows') { throw 'unexpected scope' }
+          Write-Host "source=$env:GITHUB_SHA run=$env:GITHUB_RUN_ID attempt=$env:GITHUB_RUN_ATTEMPT runner=$env:RUNNER_OS/$env:RUNNER_ARCH image=${{ matrix.os }}"
+          python --version
+          (Get-CimInstance Win32_OperatingSystem).Caption
+          python -I windows-containment/qualify.py
+          if ($LASTEXITCODE -ne 0) { throw 'standard run failed' }
+          python -IO windows-containment/qualify.py
+          if ($LASTEXITCODE -ne 0) { throw 'optimized run failed' }
