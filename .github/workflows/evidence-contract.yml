@@ -1,0 +1,47 @@
+name: Public evidence contract
+on:
+  push:
+    branches: [trial/evidence-contract-20270101]
+    paths:
+      - 'evidence-contract/**'
+      - '.github/workflows/evidence-contract.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            arch: amd64
+          - os: ubuntu-24.04-arm
+            arch: arm64
+          - os: windows-2025
+            arch: amd64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 6
+    env:
+      GOPROXY: 'off'
+      GOSUMDB: 'off'
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: evidence-contract
+      - name: Native architecture and policy test
+        shell: bash
+        working-directory: evidence-contract
+        run: |
+          set -euo pipefail
+          echo "source=$GITHUB_SHA run=$GITHUB_RUN_ID attempt=$GITHUB_RUN_ATTEMPT runner=$RUNNER_OS/$RUNNER_ARCH image=${ImageVersion:-unknown}"
+          go version
+          test "$(go env GOARCH)" = '${{ matrix.arch }}'
+          go test -count=1 -v ./...
+      - name: Native Git race and recovery
+        shell: bash
+        working-directory: evidence-contract
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Windows ]]; then python -I native_git.py; else python3 -I native_git.py; fi
