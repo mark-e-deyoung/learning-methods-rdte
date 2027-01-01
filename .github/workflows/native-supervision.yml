@@ -1,0 +1,39 @@
+name: Public native supervision
+on:
+  push:
+    branches: [trial/native-supervision-20270101]
+    paths:
+      - 'native-supervision/**'
+      - '.github/workflows/native-supervision.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: native-supervision
+      - name: Native supervisor loss test
+        if: runner.os == 'Linux'
+        shell: bash
+        working-directory: native-supervision
+        run: |
+          set -euo pipefail
+          echo "source=$GITHUB_SHA run=$GITHUB_RUN_ID attempt=$GITHUB_RUN_ATTEMPT runner=$RUNNER_OS/$RUNNER_ARCH image=${ImageVersion:-unknown}"
+          python3 -I supervise.py
+          python3 -IO supervise.py
+      - name: Native exact-version Pester
+        shell: bash
+        working-directory: native-supervision
+        run: |
+          set -euo pipefail
+          echo "source=$GITHUB_SHA run=$GITHUB_RUN_ID attempt=$GITHUB_RUN_ATTEMPT runner=$RUNNER_OS/$RUNNER_ARCH image=${ImageVersion:-unknown}"
+          command -v pwsh || { echo 'NOT_RUN: pwsh unavailable'; exit 1; }
+          pwsh -NoLogo -NoProfile -NonInteractive -File run-pester.ps1
