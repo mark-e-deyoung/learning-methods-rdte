@@ -1,0 +1,102 @@
+name: Public native provenance
+on:
+  push:
+    branches: [trial/native-provenance-20270101]
+    paths:
+      - 'native-provenance/**'
+      - '.github/workflows/native-provenance.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 6
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      GOPROXY: 'off'
+      GOSUMDB: 'off'
+      GOTOOLCHAIN: local
+      CGO_ENABLED: '0'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: native-provenance
+      - name: Native build
+        shell: bash
+        working-directory: native-provenance
+        run: |
+          set -euo pipefail
+          echo "source=$GITHUB_SHA run=$GITHUB_RUN_ID attempt=$GITHUB_RUN_ATTEMPT runner=$RUNNER_OS/$RUNNER_ARCH image=${ImageVersion:-unknown}"
+          go version
+          test "$(go env GOARCH)" = arm64
+          go build -trimpath -buildvcs=false -ldflags=-buildid= -o fixture-bin .
+          test "$(./fixture-bin)" = public-synthetic-build-v1
+          sha256sum fixture-bin
+          file fixture-bin
+      - name: Attest the exact artifact
+        id: attest
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
+        with:
+          subject-path: native-provenance/fixture-bin
+      - name: Record attestation ID
+        shell: bash
+        env:
+          ATTEST_ID: ${{ steps.attest.outputs.attestation-id }}
+        run: |
+          test -n "$ATTEST_ID"
+          echo "attestation-id=$ATTEST_ID"
+      - name: Upload exact bytes
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: synthetic-arm64-binary
+          path: native-provenance/fixture-bin
+          if-no-files-found: error
+          retention-days: 3
+  independent-verify:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    permissions:
+      contents: read
+      actions: read
+      attestations: read
+    steps:
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
+        with:
+          name: synthetic-arm64-binary
+          path: verifier-input
+      - name: Verify native provenance and negative controls
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "source=$GITHUB_SHA run=$GITHUB_RUN_ID attempt=$GITHUB_RUN_ATTEMPT runner=$RUNNER_OS/$RUNNER_ARCH"
+          gh --version
+          flags=(--repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/native-provenance.yml" --signer-digest "$GITHUB_SHA" --deny-self-hosted-runners --predicate-type https://slsa.dev/provenance/v1)
+          artifact=verifier-input/fixture-bin
+          digest=$(sha256sum "$artifact" | cut -d' ' -f1)
+          verify() { gh attestation verify "$1" "${flags[@]}" --source-digest "$2" --source-ref "$3" --format json; }
+          verify "$artifact" "$GITHUB_SHA" "$GITHUB_REF" > verified.json
+          python3 - "$digest" <<'PY'
+          import json,sys
+          r=json.load(open("verified.json"))
+          if not any(s.get("digest",{}).get("sha256")==sys.argv[1] for v in r for s in v["verificationResult"]["statement"]["subject"]):
+              raise SystemExit("missing required subject digest")
+          print("verified-subject-sha256="+sys.argv[1])
+          PY
+          cp "$artifact" altered.bin
+          printf '\x00' >> altered.bin
+          if verify altered.bin "$GITHUB_SHA" "$GITHUB_REF" > refused.json 2> refused.txt; then echo 'FAIL changed bytes accepted'; exit 1; fi
+          echo 'PASS changed bytes refused'
+          if verify "$artifact" 0000000000000000000000000000000000000000 "$GITHUB_REF" > refused.json 2> refused.txt; then echo 'FAIL wrong digest accepted'; exit 1; fi
+          echo 'PASS wrong source digest refused'
+          if verify "$artifact" "$GITHUB_SHA" refs/heads/not-the-trial > refused.json 2> refused.txt; then echo 'FAIL wrong ref accepted'; exit 1; fi
+          echo 'PASS wrong source ref refused'
+          verify "$artifact" "$GITHUB_SHA" "$GITHUB_REF" > verified-again.json
+          echo 'PASS original verified again'
+          rm -f altered.bin refused.json refused.txt verified-again.json
