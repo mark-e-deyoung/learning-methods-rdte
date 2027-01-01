@@ -1,0 +1,94 @@
+name: Public hosted Git lease
+on:
+  push:
+    branches: [trial/provider-lease-20270101]
+    paths:
+      - 'provider-lease/**'
+      - '.github/workflows/provider-lease.yml'
+permissions:
+  contents: read
+jobs:
+  writer:
+    strategy:
+      fail-fast: false
+      matrix:
+        actor: [alpha,beta]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: One hosted leased push
+        shell: bash
+        env:
+          FIXTURE_WRITER: ${{ matrix.actor }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "source=$GITHUB_SHA run=$GITHUB_RUN_ID attempt=$GITHUB_RUN_ATTEMPT runner=$RUNNER_OS/$RUNNER_ARCH writer=$FIXTURE_WRITER"
+          case "$FIXTURE_WRITER" in alpha|beta) ;; *) exit 1 ;; esac
+          test "$GITHUB_REF" = refs/heads/trial/provider-lease-20270101
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          target=refs/heads/trial/provider-lease-target-20270101
+          case "$(git remote get-url origin)" in "https://github.com/$GITHUB_REPOSITORY"|"https://github.com/$GITHUB_REPOSITORY.git") ;; *) exit 1 ;; esac
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_REPOSITORY" = mark-e-deyoung/learning-methods-rdte
+          printf '%s\n' "$FIXTURE_WRITER" > provider-lease/witness.txt
+          git add provider-lease/witness.txt
+          git -c user.name="fixture-$FIXTURE_WRITER" -c user.email="$FIXTURE_WRITER@example.invalid" commit -m "public synthetic witness $FIXTURE_WRITER"
+          candidate=$(git rev-parse HEAD)
+          ask=$(mktemp "$RUNNER_TEMP/fixture-askpass.XXXXXXXX")
+          trap 'rm -f "$ask"' EXIT
+          cat >"$ask" <<'SH'
+          #!/bin/sh
+          case "$1" in
+            *Username*) printf '%s\n' x-access-token ;;
+            *Password*) printf '%s\n' "$GH_TOKEN" ;;
+            *) exit 1 ;;
+          esac
+          SH
+          chmod 700 "$ask"
+          export GIT_ASKPASS="$ask" GIT_TERMINAL_PROMPT=0
+          status=0
+          git push --porcelain --force-with-lease="$target:$GITHUB_SHA" origin "HEAD:$target" > push.txt 2>&1 || status=$?
+          observed=$(git ls-remote origin "$target" | cut -f1)
+          classification=unclassified
+          if [[ "$status" -eq 0 ]]; then
+            classification=success
+          elif grep -Eqi 'stale info|fetch first|non-fast-forward|cannot lock ref.*expected' push.txt; then
+            classification=stale-ref-refused
+          fi
+          export candidate observed status classification target
+          python3 - <<'PY'
+          import json,os
+          d={"writer":os.environ["FIXTURE_WRITER"],"base":os.environ["GITHUB_SHA"],"target":os.environ["target"],"candidate":os.environ["candidate"],"observed":os.environ["observed"],"exit":int(os.environ["status"]),"classification":os.environ["classification"]}
+          open("receipt.json","w").write(json.dumps(d,sort_keys=True))
+          print(json.dumps(d,sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: writer-${{ matrix.actor }}
+          path: receipt.json
+          if-no-files-found: error
+          retention-days: 3
+  independent-verify:
+    needs: writer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: provider-lease
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53
+        with:
+          pattern: writer-*
+          path: receipts
+          merge-multiple: false
+      - run: python3 -I provider-lease/verify.py
